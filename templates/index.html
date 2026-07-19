@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi K-Means Clustering</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-5">
+    <h2 class="mb-4">K-Means Clustering App</h2>
+
+    <!-- Pesan Flash -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if result_table %}
+        <!-- Tampilan Hasil Clustering -->
+        <div class="card p-4">
+            <h4>Hasil Clustering</h4>
+            <div class="table-responsive mt-3">
+                {{ result_table | safe }}
+            </div>
+            <a href="/" class="btn btn-secondary mt-3">Mulai Ulang</a>
+        </div>
+    {% elif plot_url %}
+        <!-- Tampilan Evaluasi Elbow -->
+        <div class="card p-4">
+            <h4>Analisis Elbow (SSD)</h4>
+            <p>Perhatikan titik siku (elbow) pada grafik di bawah untuk menentukan nilai <strong>k</strong> yang optimal.</p>
+            <img src="data:image/png;base64,{{ plot_url }}" alt="Elbow Plot" class="img-fluid mb-4">
+            
+            <form method="POST" action="/">
+                <input type="hidden" name="df_json" value="{{ df_json }}">
+                <div class="mb-3">
+                    <label for="k_value" class="form-label">Pilih Jumlah Cluster (k):</label>
+                    <input type="number" class="form-control" id="k_value" name="k_value" min="2" max="{{ max_k }}" required>
+                </div>
+                <button type="submit" class="btn btn-success">Jalankan K-Means</button>
+            </form>
+        </div>
+    {% else %}
+        <!-- Tampilan Awal: Upload Data -->
+        <div class="card p-4">
+            <form method="POST" action="/" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="file" class="form-label">Unggah File Dataset (CSV/Excel)</label>
+                    <input class="form-control" type="file" id="file" name="file" accept=".csv, .xlsx, .xls" required>
+                    <small class="text-muted">Pastikan file memiliki setidaknya satu kolom numerik.</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Analisis Data</button>
+            </form>
+        </div>
+    {% endif %}
+</body>
+</html>
